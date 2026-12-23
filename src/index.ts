@@ -22,8 +22,8 @@
     SOFTWARE.
 */
 
+import Helper from '@codeceptjs/helper';
 import { GraphQLClient } from '@testmail.app/graphql-request';
-import { Helper } from 'codeceptjs';
 import { randomString, sleep } from './util/common';
 
 const msInSecond = 1000;
@@ -56,7 +56,7 @@ const emailPattern = /([a-zA-Z0-9]+).([a-zA-Z0-9]+)@inbox.testmail.app/;
  *
  */
 class TestMailAppHelper extends Helper {
-	private config: any;
+	private namespace: string;
 	private sleepDelay: number;
 	private tagLength: number;
 	private defaultTimeout: number;
@@ -75,24 +75,24 @@ class TestMailAppHelper extends Helper {
 		super(config);
 
 		this.sleepDelay =
-			(this.config.sleepDelay ? Number(this.config.sleepDelay) : 5) *
-			msInSecond;
-		this.tagLength = this.config.tagLength ? Number(this.config.tagLength) : 8;
+			(config.sleepDelay ? Number(config.sleepDelay) : 5) * msInSecond;
+		this.tagLength = config.tagLength ? Number(config.tagLength) : 8;
 		this.defaultTimeout =
-			(this.config.defaultTimeout ? Number(this.config.defaultTimeout) : 240) *
+			(config.defaultTimeout ? Number(config.defaultTimeout) : 240) *
 			msInSecond;
 
-		if (!this.config.apiKey) {
+		if (!config.apiKey) {
 			throw new Error('`apiKey` configuration property is not set.');
 		}
 
-		if (!this.config.namespace) {
+		if (!config.namespace) {
 			throw new Error('`namespace` configuration property is not set.');
 		}
 
+		this.namespace = config.namespace;
 		this.client = new GraphQLClient('https://api.testmail.app/api/graphql', {
 			// @ts-ignore
-			headers: { Authorization: `Bearer ${this.config.apiKey}` },
+			headers: { Authorization: `Bearer ${config.apiKey}` },
 		});
 	}
 
@@ -116,7 +116,7 @@ class TestMailAppHelper extends Helper {
 	 */
 	async haveInbox(email: string | null) {
 		let tag = randomString(this.tagLength);
-		let namespace = this.config.namespace;
+		let namespace = this.namespace;
 		let currentEmail = email;
 
 		if (currentEmail) {
